@@ -7,61 +7,77 @@ This project implements **QR decomposition using Householder reflections** in R 
 - Classical Gram-Schmidt (CGS)
 - R built-in `qr()`
 
-The study focuses on three questions:
+The study focuses on three main questions:
 
-1. Does the custom Householder implementation correctly satisfy $A \approx QR$ and $Q^TQ \approx I$?
-2. How does orthogonality behave when the matrix becomes increasingly ill-conditioned?
+1. Does the custom Householder implementation correctly satisfy the QR decomposition properties?
+2. How does orthogonality behave as the input matrix becomes increasingly ill-conditioned?
 3. How do the three implementations compare in runtime for increasing matrix sizes?
 
-The project was developed for the **Linear Algebra course project**, Topic 2: **QR decomposition using Householder transformations**.
+The project was developed for the **Linear Algebra course project**, Topic 2: **QR Decomposition Using Householder Transformations**.
 
 ---
 
 ## Mathematical Background
 
-For a matrix
+For a matrix \(A\) with \(m \ge n\):
 
-$$
-A \in \mathbb{R}^{m\times n}, \qquad m \ge n,
-$$
+```math
+A \in \mathbb{R}^{m\times n}
+```
 
-QR decomposition writes
+QR decomposition writes:
 
-$$
-A = QR,
-$$
+```math
+A = QR
+```
 
-where the columns of $Q$ are orthonormal and $R$ is upper triangular.
+where the columns of \(Q\) are orthonormal and \(R\) is upper triangular.
 
-The Householder reflector is
+Therefore:
 
-$$
-H = I - 2\frac{vv^T}{v^Tv}.
-$$
+```math
+Q^TQ = I
+```
 
-At each step, a reflector is chosen so that the active part of a column is transformed to
+The Householder reflector is defined as:
 
-$$
-Hx = \alpha e_1,
-$$
+```math
+H
+=
+I
+-
+2\frac{vv^T}{v^Tv}
+```
 
-thereby eliminating all entries below the diagonal.
+At each step, a reflector is chosen so that the active part of a column is transformed into:
+
+```math
+Hx = \alpha e_1
+```
+
+which eliminates all entries below the diagonal.
 
 Two numerical verification metrics are used.
 
-### Orthogonality error
+### Orthogonality Error
 
-$$
-e_{\mathrm{orth}} = \|Q^TQ-I\|_F
-$$
+```math
+e_{\mathrm{orth}}
+=
+\left\lVert Q^TQ-I \right\rVert_F
+```
 
-### Relative reconstruction error
+### Relative Reconstruction Error
 
-$$
+```math
 e_{\mathrm{rec}}
 =
-\frac{\|A-QR\|_F}{\|A\|_F}.
-$$
+\frac{
+\left\lVert A-QR \right\rVert_F
+}{
+\left\lVert A \right\rVert_F
+}
+```
 
 ---
 
@@ -71,6 +87,7 @@ $$
 DSTT_Householder/
 |
 |-- main.R
+|
 |-- Code/
 |   |-- householder_qr.R
 |   |-- classical_gram_schmidt_qr.R
@@ -109,14 +126,14 @@ DSTT_Householder/
 
 | File | Purpose |
 |---|---|
-| `main.R` | Entry point. Runs the complete numerical study and generates results, plots and logs. |
-| `Code/householder_qr.R` | Custom Householder QR implementation. |
-| `Code/classical_gram_schmidt_qr.R` | Classical Gram-Schmidt QR implementation used for comparison. |
+| `main.R` | Entry point of the project. Runs the complete numerical study and generates results, plots and logs. |
+| `Code/householder_qr.R` | Custom implementation of Householder QR. |
+| `Code/classical_gram_schmidt_qr.R` | Classical Gram-Schmidt implementation used for comparison. |
 | `Code/verify_qr.R` | Computes orthogonality and reconstruction errors and provides the R built-in QR reference. |
 | `Code/matrix_generators.R` | Generates Gaussian matrices and matrices with controlled condition numbers. |
 | `Code/statistics_helpers.R` | Computes descriptive statistics and bootstrap confidence intervals. |
-| `Code/experiments.R` | Runs accuracy, condition-number and runtime experiments. |
-| `Code/plots.R` | Generates the figures from summary CSV files. |
+| `Code/experiments.R` | Runs the accuracy, condition-number and runtime experiments. |
+| `Code/plots.R` | Generates figures from the experiment summaries. |
 
 ---
 
@@ -134,10 +151,15 @@ Tested environment:
 
 ## How to Run
 
-Open RGui or another R environment, set the working directory to the project root, and run:
+Open RGui or another R environment and set the working directory to the project root:
 
 ```r
 setwd("C:/path/to/DSTT_Householder")
+```
+
+Then run:
+
+```r
 source("main.R")
 ```
 
@@ -148,9 +170,19 @@ setwd("C:/Users/kiman/Code/DSTT_Householder")
 source("main.R")
 ```
 
-`main.R` automatically loads all modules in `Code/`, runs the experiments, saves CSV results, generates figures and writes execution logs.
+`main.R` automatically:
 
-> **Note:** Before a new full run, previous files in `Results/`, `Plots/` and `Logs/` are moved to a timestamped folder under `Archive/`.
+1. loads all modules from `Code/`;
+2. runs the small verification example;
+3. runs the Gaussian accuracy experiment;
+4. runs the controlled-condition experiment;
+5. runs the runtime benchmark;
+6. computes statistical summaries;
+7. saves CSV results;
+8. generates plots;
+9. records execution logs.
+
+Before a new complete run, previous files in `Results/`, `Plots/` and `Logs/` are moved to a timestamped folder under `Archive/`.
 
 ---
 
@@ -162,13 +194,13 @@ The master random seed is fixed as:
 set.seed(20261018)
 ```
 
-The main experimental configuration is:
+The final experimental configuration is:
 
 | Experiment | Configuration |
 |---|---|
 | Gaussian accuracy | 6 matrix sizes, 50 matrices per size |
-| Controlled condition number | $100\times50$, 7 condition-number levels, 50 matrices per level |
-| Runtime | 6 matrix sizes, 20 matrices per size |
+| Controlled condition number | 100x50 matrices, 7 condition-number levels, 50 matrices per level |
+| Runtime | 6 matrix sizes, 20 input matrices per size |
 | Runtime timing | 5 timing batches |
 | Bootstrap | 1000 resamples |
 
@@ -185,9 +217,15 @@ The tested matrix sizes are:
 
 The controlled condition numbers are:
 
-$$
-10^0,\ 10^2,\ 10^4,\ 10^6,\ 10^8,\ 10^{10},\ 10^{12}.
-$$
+```math
+10^0,\;
+10^2,\;
+10^4,\;
+10^6,\;
+10^8,\;
+10^{10},\;
+10^{12}
+```
 
 ---
 
@@ -195,61 +233,125 @@ $$
 
 ### 1. Small Verification Example
 
-The project first verifies the implementation on
+The implementation is first verified on the matrix:
 
-$$
+```math
 A=
 \begin{bmatrix}
 4 & 1\\
 3 & 2\\
 0 & 2
-\end{bmatrix}.
-$$
+\end{bmatrix}
+```
 
-The Householder implementation produces very small numerical errors:
+The custom Householder implementation produces:
 
 ```text
 Orthogonality error  : 4.172578e-16
 Reconstruction error : 2.974169e-16
 ```
 
-The same matrix is also evaluated using CGS and R built-in QR.
+The resulting full Householder \(R\) is approximately:
+
+```math
+R=
+\begin{bmatrix}
+-5 & -2\\
+0 & -2.236068\\
+0 & 0
+\end{bmatrix}
+```
+
+where:
+
+```math
+-2.236068 \approx -\sqrt{5}
+```
+
+The same input is evaluated using:
+
+- Custom Householder QR
+- Classical Gram-Schmidt
+- R built-in QR
+
+This example connects the hand calculation with the program implementation.
 
 ---
 
-### 2. Random Gaussian Matrices
+### 2. Random Gaussian Matrix Experiment
 
-Random matrices with entries sampled from $N(0,1)$ are tested at six sizes.
+Random matrices are generated with entries sampled from a standard normal distribution:
 
-The purpose is to study numerical accuracy on normally conditioned inputs and observe how the errors evolve with matrix size.
+```math
+a_{ij}\sim N(0,1)
+```
+
+Six matrix sizes are evaluated:
+
+```text
+10x5
+20x10
+50x25
+100x50
+200x100
+300x150
+```
+
+For each matrix size, 50 independent matrices are generated.
+
+The experiment studies:
+
+- orthogonality error;
+- reconstruction error;
+- the effect of increasing matrix size.
+
+The same matrix is used for all three QR methods in each trial.
 
 ---
 
-### 3. Controlled-Condition Matrices
+### 3. Controlled-Condition Stability Experiment
 
-Matrices are generated using an SVD-based construction
+To study numerical stability on increasingly difficult matrices, the project generates matrices using an SVD-based construction:
 
-$$
-A = U\Sigma V^T,
-$$
+```math
+A = U\Sigma V^T
+```
 
-where the singular values are selected so that the target 2-norm condition number is controlled.
+The singular values are chosen so that the 2-norm condition number is controlled:
 
-The condition number is
-
-$$
+```math
 \kappa_2(A)
 =
-\frac{\sigma_{\max}}{\sigma_{\min}}.
-$$
+\frac{\sigma_{\max}}{\sigma_{\min}}
+```
 
-The matrix size is fixed at $100\times50$, while $\kappa_2(A)$ is increased from $10^0$ to $10^{12}$.
+The matrix size is fixed at:
 
-This experiment is used to study loss of orthogonality as the columns approach linear dependence.
+```math
+100\times50
+```
+
+while the target condition number varies from:
+
+```math
+10^0
+```
+
+to:
+
+```math
+10^{12}
+```
+
+Keeping the matrix size fixed helps isolate the effect of conditioning from the effect of matrix dimension.
+
+As the smallest singular value approaches zero, the matrix approaches a rank-deficient configuration and its columns become increasingly close to linear dependence.
+
+This experiment is used primarily to study **loss of orthogonality**.
 
 ---
 
-### 4. Runtime Scaling
+### 4. Runtime Scaling Experiment
 
 The runtime experiment compares:
 
@@ -259,86 +361,209 @@ The runtime experiment compares:
 
 The same input matrix is used for all three methods in each trial.
 
----
+The input matrix is generated before timing begins, so matrix generation is not included in the measured QR runtime.
 
-## Statistical Summary
+The benchmark uses:
 
-For repeated experiments, the project reports:
-
-- Median
-- Mean and standard deviation
-- First and third quartiles $Q_1$ and $Q_3$
-- Minimum and maximum
-- Bootstrap 95% confidence interval for the median
-
-The interquartile range is
-
-$$
-\mathrm{IQR}=Q_3-Q_1.
-$$
-
-The error bars in the plots represent the interval
-
-$$
-[Q_1,Q_3].
-$$
+- 20 input matrices per matrix size;
+- warm-up executions;
+- repeated timing batches;
+- median runtime per function call.
 
 ---
 
-## Main Observations
+## Statistical Analysis
 
-The experiments support the following observations for the tested configurations:
+Each experiment produces raw measurements and an aggregated summary.
 
-- On well-conditioned Gaussian matrices, Householder QR, CGS and R built-in QR all produce small reconstruction and orthogonality errors.
-- As the condition number increases, Classical Gram-Schmidt progressively loses orthogonality.
-- The custom Householder implementation keeps the orthogonality error close to machine precision across the tested condition-number range.
-- A small reconstruction error alone is not sufficient to assess QR quality; orthogonality must also be checked.
-- R built-in QR is the fastest implementation in the recorded runtime benchmark.
-- Runtime results describe the specific implementations used in this project and should not be interpreted as a universal algorithmic ranking.
+The project reports:
 
-For example, at
+- number of valid observations;
+- mean;
+- standard deviation;
+- median;
+- first quartile \(Q_1\);
+- third quartile \(Q_3\);
+- minimum;
+- maximum;
+- bootstrap 95% confidence interval for the median.
 
-$$
-\kappa_2(A)=10^{12},
-$$
+The interquartile range is:
 
-the median orthogonality error of Householder remains approximately
+```math
+\mathrm{IQR}
+=
+Q_3-Q_1
+```
 
-$$
-5.77\times10^{-15},
-$$
+The plot error bars represent:
 
-while Classical Gram-Schmidt reaches approximately
+```math
+[Q_1,Q_3]
+```
 
-$$
-1.74\times10^1.
-$$
+The bootstrap confidence interval is estimated using 1000 resamples with replacement.
 
-This demonstrates the significant loss of orthogonality of CGS on highly ill-conditioned matrices in the tested configurations.
+---
+
+## Main Numerical Results
+
+### Small Verification Example
+
+For the sample matrix, the custom Householder implementation gives:
+
+```math
+e_{\mathrm{orth}}
+\approx
+4.17\times10^{-16}
+```
+
+and:
+
+```math
+e_{\mathrm{rec}}
+\approx
+2.97\times10^{-16}
+```
+
+Both values are close to machine precision.
+
+---
+
+### Random Gaussian Matrices
+
+For the Gaussian test matrices, all three methods produce small numerical errors.
+
+The matrices in this experiment are relatively well-conditioned, so Householder QR, CGS and R built-in QR all perform accurately.
+
+Therefore, this experiment is used primarily to confirm correct behavior on typical well-conditioned inputs rather than to establish a general stability ranking.
+
+---
+
+### Controlled Condition Number
+
+The major difference between Householder and Classical Gram-Schmidt becomes visible as the condition number increases.
+
+At:
+
+```math
+\kappa_2(A)=10^{12}
+```
+
+the median Householder orthogonality error remains approximately:
+
+```math
+5.77\times10^{-15}
+```
+
+while the median Classical Gram-Schmidt orthogonality error reaches approximately:
+
+```math
+1.74\times10^1
+```
+
+Thus, for the tested matrices, Classical Gram-Schmidt progressively loses orthogonality as the matrix becomes increasingly ill-conditioned, while the custom Householder implementation keeps the orthogonality error close to machine precision.
+
+---
+
+## Why Two Error Metrics Are Necessary
+
+A small reconstruction error does not necessarily imply that \(Q\) is orthogonal.
+
+The reconstruction metric checks:
+
+```math
+QR \approx A
+```
+
+while the orthogonality metric checks:
+
+```math
+Q^TQ \approx I
+```
+
+For highly ill-conditioned matrices, CGS may still produce a very small reconstruction error even when its orthogonality error becomes large.
+
+Therefore, QR quality must be evaluated using both:
+
+```math
+e_{\mathrm{rec}}
+```
+
+and:
+
+```math
+e_{\mathrm{orth}}
+```
+
+rather than reconstruction error alone.
+
+---
+
+## Runtime Results
+
+For the largest tested matrix size, 300x150, the recorded median runtimes are approximately:
+
+| Method | Median Runtime |
+|---|---:|
+| Householder | 0.340 s |
+| Classical Gram-Schmidt | 0.190 s |
+| R built-in QR | 0.0263 s |
+
+These values describe the **specific implementations used in this project**.
+
+They should not be interpreted as a universal ranking of the underlying algorithms because:
+
+- the custom Householder implementation explicitly accumulates the full \(Q\);
+- the CGS implementation returns a reduced \(Q\);
+- R built-in QR is implemented using optimized low-level numerical routines;
+- runtime depends on the execution environment and implementation details.
+
+Numerical stability and execution speed are therefore treated as separate evaluation criteria.
 
 ---
 
 ## Generated Outputs
 
-After a successful run, the project generates the following outputs.
+After a successful run, the following outputs are generated.
 
 ### `Results/`
 
-Raw measurements and aggregated statistics in CSV format.
+Raw measurements and aggregated statistics:
+
+```text
+experiment_configuration.csv
+small_example_results.csv
+
+random_accuracy_raw.csv
+random_accuracy_summary.csv
+
+condition_stability_raw.csv
+condition_stability_summary.csv
+
+runtime_raw.csv
+runtime_summary.csv
+```
 
 ### `Plots/`
 
-Four figures:
-
-1. Orthogonality error on random Gaussian matrices
-2. Reconstruction error on random Gaussian matrices
-3. Loss of orthogonality versus condition number
-4. Runtime scaling versus matrix size
+```text
+random_orthogonality_summary.png
+random_reconstruction_summary.png
+condition_orthogonality_summary.png
+runtime_summary.png
+```
 
 ### `Logs/`
 
-- `experiment_log.txt`: experiment progress and run summary
-- `session_info.txt`: R version and execution environment
+```text
+experiment_log.txt
+session_info.txt
+```
+
+`experiment_log.txt` records experiment progress and the overall execution summary.
+
+`session_info.txt` records the R version and execution environment used for the run.
 
 ---
 
@@ -353,45 +578,67 @@ main.R
   |
   +--> Gaussian accuracy experiment
   |      |
-  |      +--> Generate A
-  |      +--> Run three QR methods
+  |      +--> Generate Gaussian matrix A
+  |      +--> Run Householder QR
+  |      +--> Run Classical Gram-Schmidt
+  |      +--> Run R built-in QR
   |      `--> Compute e_orth and e_rec
   |
   +--> Controlled-condition experiment
   |      |
   |      +--> Generate A with target kappa_2
-  |      +--> Run three QR methods
-  |      `--> Compute numerical errors
+  |      +--> Run the same three QR methods
+  |      `--> Measure numerical errors
   |
   +--> Runtime experiment
   |
   +--> Statistical summaries
   |
-  +--> CSV files + plots + logs
+  +--> Save CSV files
+  |
+  +--> Generate plots
+  |
+  +--> Save execution logs
   |
   `--> Archive previous outputs on the next run
 ```
 
 ---
 
+## Main Observations
+
+For the tested configurations:
+
+- The custom Householder implementation correctly reproduces the hand-calculated QR example.
+- Householder QR, Classical Gram-Schmidt and R built-in QR all produce small errors on well-conditioned Gaussian matrices.
+- Classical Gram-Schmidt progressively loses orthogonality as the condition number increases.
+- Householder QR maintains an orthogonality error close to machine precision across the tested condition-number range.
+- Reconstruction error alone is insufficient to evaluate the numerical quality of a QR decomposition.
+- R built-in QR is the fastest implementation in the recorded benchmark.
+- Runtime results describe the implementations used in this project and are not intended as a universal algorithmic ranking.
+
+---
+
 ## Scope and Limitations
 
-This project is an educational numerical study rather than an optimized linear-algebra library.
+This project is an educational numerical study rather than an optimized numerical linear-algebra library.
 
-In particular:
+The current implementation has several limitations:
 
-- The custom Householder implementation explicitly accumulates the full $Q$ matrix.
-- Runtime comparisons depend on the R implementations and execution environment.
-- Numerical conclusions are restricted to the tested matrix families and parameter ranges.
-- R built-in QR is used as a numerical reference, not as a replacement for the custom Householder implementation.
+- The custom Householder algorithm explicitly accumulates the full \(Q\) matrix.
+- Runtime depends on the R implementation and the execution environment.
+- The conclusions are limited to the matrix families, sizes and condition numbers tested in this study.
+- The project focuses on Classical Gram-Schmidt as the comparison method.
 
 Possible extensions include:
 
 - Modified Gram-Schmidt
 - Reorthogonalization
-- Compact Householder storage
+- Compact storage of Householder reflectors
 - Blocked Householder QR
-- Larger benchmark sets
+- Larger matrix sizes
+- Additional matrix families
+- More optimized implementations
 
 ---
 
