@@ -216,9 +216,7 @@ The same matrix is also evaluated using CGS and R built-in QR.
 
 ### 2. Random Gaussian matrices
 
-Random matrices with entries sampled from \(N(0,1)\) are tested at six sizes.
-
-The purpose is to study numerical accuracy on normally conditioned inputs and observe how the errors evolve with matrix size.
+Random matrices with entries sampled from \(N(0,1)\) are tested at six sizes. The purpose is to study numerical accuracy on normally conditioned inputs and observe how the errors evolve with matrix size.
 
 ### 3. Controlled-condition matrices
 
@@ -230,9 +228,7 @@ A = U\Sigma V^T,
 
 where the singular values are selected so that the target 2-norm condition number is controlled.
 
-The matrix size is fixed at \(100\times50\), while \(\kappa_2(A)\) is increased from \(10^0\) to \(10^{12}\).
-
-This experiment is used to study loss of orthogonality as the columns approach linear dependence.
+The matrix size is fixed at \(100\times50\), while \(\kappa_2(A)\) is increased from \(10^0\) to \(10^{12}\). This experiment is used to study loss of orthogonality as the columns approach linear dependence.
 
 ### 4. Runtime scaling
 
@@ -348,3 +344,4 @@ Possible extensions include Modified Gram-Schmidt, reorthogonalization, compact 
 **Group 02 - Class L07 - Semester 261**  
 Linear Algebra course project  
 Ho Chi Minh City University of Technology - VNU-HCM
+
