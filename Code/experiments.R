@@ -54,7 +54,8 @@ evaluate_methods <- function(A) {
   builtin_error <- verify_qr(
     A,
     builtin_result$Q,
-    builtin_result$R
+    builtin_result$R,
+    pivot = builtin_result$pivot
   )
 
 

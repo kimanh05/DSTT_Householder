@@ -1,4 +1,4 @@
-verify_qr <- function(A, Q, R) {
+verify_qr <- function(A, Q, R, pivot = NULL) {
 
   A <- as.matrix(A)
   Q <- as.matrix(Q)
@@ -16,6 +16,11 @@ verify_qr <- function(A, Q, R) {
 
   if (A_norm == 0) {
     stop("The input matrix must not be the zero matrix.")
+  }
+
+  if (!is.null(pivot)) {
+    # R describes the columns of A in pivot order.
+    A <- A[, pivot, drop = FALSE]
   }
 
   # Relative Frobenius norm of the reconstruction error
@@ -56,7 +61,8 @@ builtin_qr <- function(A) {
   return(
     list(
       Q = Q,
-      R = R
+      R = R,
+      pivot = qr_object$pivot
     )
   )
 }
